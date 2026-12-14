@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PRODUCK 營養便當</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f2;--card:#fff;--tx:#1d2a22;--mu:#66756b;--ac:#2f7d4f;--ac2:#e8f3ec;--bd:#dde3da;--wa:#c77a00;--er:#c23b3b;--wb:#fff3dc;--eb:#fde8e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141a16;--card:#1d2620;--tx:#e8efe9;--mu:#9bab9f;--ac:#5fbf86;--ac2:#243a2c;--bd:#2f3c33;--wa:#f0b24d;--er:#ef7b7b;--wb:#3a2f17;--eb:#3d2222;color-scheme:dark}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,"Noto Sans TC","PingFang TC",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+h1{font-size:19px;margin:0;letter-spacing:1px}h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:12px 0 6px;color:var(--mu)}
+main{max-width:1000px;margin:0 auto;padding:14px}.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+button,select,input{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 11px}
+button{cursor:pointer}button.p{background:var(--ac);border-color:var(--ac);color:#fff}button.on{background:var(--ac);color:#fff;border-color:var(--ac)}button:disabled{opacity:.45;cursor:not-allowed}
+input{width:100%}label{font-size:13px;color:var(--mu);display:block}
+.ic{border:1px solid var(--bd);border-radius:10px;padding:9px 11px;cursor:pointer;background:var(--bg)}.ic.on{background:var(--ac2);border-color:var(--ac)}.ic.off{opacity:.5;cursor:not-allowed}
+.chip{display:inline-block;padding:7px 11px;border:1px solid var(--bd);border-radius:20px;margin:0 6px 6px 0;cursor:pointer;background:var(--bg)}.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.bad{padding:2px 8px;border-radius:10px;font-size:12px;background:var(--ac2);color:var(--ac)}.bad.w{background:var(--wb);color:var(--wa)}.bad.e{background:var(--eb);color:var(--er)}
+.al{padding:10px 12px;border-radius:8px;margin-bottom:8px;background:var(--wb);color:var(--wa)}.al.e{background:var(--eb);color:var(--er)}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}.bar.w i{background:var(--wa)}.bar.e i{background:var(--er)}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.big{font-size:20px;font-weight:700}.mu{color:var(--mu);font-size:13px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}td,th{padding:7px 5px;border-bottom:1px solid var(--bd);text-align:left;font-size:13px}
+.st{display:inline-flex;align-items:center;gap:6px}.st button{padding:2px 10px}
+</style>
+</head>
+<body>
+<header><h1>🦆 PRODUCK <span class="mu" id="sub"></span></h1><div class="row" id="hd"></div></header>
+<main id="app"></main>
+<script>
+const ADMIN_CODE="admin2026"; // CHANGE THIS before sharing
+const L={en:{tag:"Macro-matched meals, Taiwan",login:"Member login",phone:"Mobile number (09xxxxxxxx)",name:"Name",go:"Log in / Sign up",out:"Log out",bad:"Enter a valid Taiwan mobile number (09xxxxxxxx).",
+pts:"pts",tier:["Member","Silver","Gold"],shop:"Order",my:"My orders",adm:"Admin",goal:"1. Your goal",cut:"Fat loss",keep:"Maintain",bulk:"Muscle gain",cust:"Custom",
+wt:"Weight (kg)",ht:"Height (cm)",age:"Age",sex:"Sex",m:"Male",f:"Female",act:"Activity",a1:"Low",a2:"Medium",a3:"High",kcal:"Daily kcal",prot:"Protein g/day",fib:"Fiber g/day",
+perMeal:"Each meal targets ½ of your day (2 meals/day)",pack:"2. Pack & price range",day:"days",meals:"meals",perm:"/meal",bands:["Basic","Plus","Select"],dist:"Min. different meals in this pack: ",
+style:"3. Eating style",low:"Low salt",sty:{cn:"Chinese",jp:"Japanese",kr:"Korean"},ing:"4. Pick ingredients (shown for your price range)",upg:"⭐ Upgrade ingredients",
+cats:{c:"Carbs",p:"Protein",v:"Vegetables",s:"Sauce"},fibs:"Fib",sold:"Sold out",portion:"One meal contains",menu:"Your menu preview",avg:"Average per meal",possible:"Different meals possible",
+needMore:(r,n)=>`This pack needs at least ${r} different meals; your picks make ${n}. Please pick more ingredients.`,addin:"5. Add-ins (extra portions, separate from your meals)",
+addr:"Delivery address / pickup hub",base:"Meals",upgr:"Upgrades",adds:"Add-ins",total:"Total",order:"Place order",done:"Order placed! Points earned: ",short:"Not enough stock for: ",none:"No orders yet.",
+st:["New","Preparing","Delivering","Done","Cancelled"],pass:"Admin passcode",enter:"Enter",wrong:"Wrong passcode.",ord:"Orders",inv:"Inventory",seed:"Load / update starter ingredients",
+zero:"is SOLD OUT",low2:"is running low (≤10%)",stock:"Stock g",cap:"Full g",nut:"Nutrition per 100g (editable)",band:"Band",upc:"Upgrade +NT$/meal",apc:"Add-in NT$",season:"In season",
+add:"Add ingredient",en:"Name (EN)",zh:"Name (中文)",auto:"✨ Auto-calc nutrition",busy:"Calculating…",autoerr:"Not found in offline database; please type nutrition values manually.",loading:"Loading…",nodb:"Local storage unavailable."},
+zh:{tag:"依需求配餐・台灣宅配",login:"會員登入",phone:"手機號碼 (09xxxxxxxx)",name:"姓名",go:"登入 / 註冊",out:"登出",bad:"請輸入有效的台灣手機號碼 (09xxxxxxxx)。",
+pts:"點",tier:["一般會員","銀卡","金卡"],shop:"訂餐",my:"我的訂單",adm:"商家後台",goal:"1. 你的目標",cut:"減脂",keep:"維持",bulk:"增肌",cust:"自訂",
+wt:"體重 (kg)",ht:"身高 (cm)",age:"年齡",sex:"性別",m:"男",f:"女",act:"活動量",a1:"低",a2:"中",a3:"高",kcal:"每日熱量 kcal",prot:"蛋白質 g/日",fib:"膳食纖維 g/日",
+perMeal:"每餐目標為全日的 ½（一天 2 餐）",pack:"2. 選擇方案與價格區間",day:"天",meals:"餐",perm:"/餐",bands:["基本","加值","精選"],dist:"此方案最少不重複餐數：",
+style:"3. 飲食風格",low:"少鹽",sty:{cn:"中式",jp:"日式",kr:"韓式"},ing:"4. 選擇食材（依價格區間顯示）",upg:"⭐ 升級食材",
+cats:{c:"主食",p:"蛋白質",v:"蔬菜",s:"醬料"},fibs:"纖維",sold:"已售完",portion:"每餐份量",menu:"菜單預覽",avg:"每餐平均",possible:"可組成的不同餐點",
+needMore:(r,n)=>`此方案至少需 ${r} 種不同餐點，目前只能組出 ${n} 種，請多選食材。`,addin:"5. 加購（單獨份量，不計入餐點）",
+addr:"配送地址 / 取餐點",base:"餐點",upgr:"升級",adds:"加購",total:"合計",order:"送出訂單",done:"訂購成功！獲得點數：",short:"庫存不足：",none:"尚無訂單。",
+st:["新訂單","備餐中","配送中","已完成","已取消"],pass:"管理密碼",enter:"進入",wrong:"密碼錯誤。",ord:"訂單管理",inv:"庫存管理",seed:"載入／更新預設食材",
+zero:"已售完",low2:"庫存偏低（≤10%）",stock:"庫存 g",cap:"滿庫存 g",nut:"每 100g 營養（可修改）",band:"區間",upc:"升級加價/餐",apc:"加購價 NT$",season:"當季供應",
+add:"新增食材",en:"英文名稱",zh:"中文名稱",auto:"✨ 自動計算營養",busy:"計算中…",autoerr:"離線資料庫查無此食材，請手動填寫營養數值。",loading:"載入中…",nodb:"無法存取本機儲存空間。"}};
+// id,en,zh,cat,kcal,P,C,F,fiber,cap(g),band,upgrade+/meal,addin NT$ (per portion)
+const SEED=[["c1","Brown rice","糙米","c",112,2.6,23,.9,1.8,20000,1,0,10],["c2","Sweet potato","地瓜","c",90,1.6,21,.1,3,15000,2,0,12],["c3","Quinoa","藜麥","c",120,4.4,21,1.9,2.8,8000,3,0,18],["c4","Corn","玉米","c",96,3.4,21,1.5,2.4,10000,1,0,10],
+["p1","Chicken breast","雞胸肉","p",150,30,0,3,0,15000,1,0,30],["p2","Pork tenderloin","豬里肌","p",143,26,0,3.5,0,10000,2,0,30],["p3","Firm tofu","板豆腐","p",80,8,2,4.5,1,8000,1,0,20],["p4","Egg","雞蛋","p",143,12.6,.7,9.5,0,6000,1,0,20],
+["p5","Salmon","鮭魚","p",208,20,0,13,0,8000,1,40,60],["p6","Cod","鱈魚","p",105,23,0,.9,0,8000,1,35,55],["p7","Beef shank","牛腱","p",190,28,0,8,0,8000,1,35,55],
+["v1","Cabbage","高麗菜","v",25,1.3,5.8,.1,2.5,12000,1,0,15],["v2","Broccoli","花椰菜","v",35,2.4,7,.4,3.3,10000,2,0,15],["v3","Bok choy","青江菜","v",13,1.5,2.2,.2,1,8000,1,0,15],["v4","Radish","白蘿蔔","v",20,.7,4,.1,1.6,8000,1,0,15],
+["v5","Organic greens","有機青菜","v",22,2.2,3.5,.3,2,6000,1,15,30],["v6","Brussels sprouts","抱子甘藍","v",43,3.4,9,.3,3.8,6000,1,20,35]];
+const PORT={c:150,p:120,v:150},ADDG={c:100,p:50,v:100},PACKS=[[3,145],[7,135],[15,125]],BAND=[0,10,20],REQ={3:6,7:10,15:15},CATS=["c","p","v"],STYZ={cn:"中式",jp:"日式",kr:"韓式"};
+const S={lang:"zh",tab:"shop",phone:"",user:null,ing:[],orders:[],ready:false,db:null,admin:false,goal:"cut",f:{wt:65,ht:165,age:30,sex:"f",act:1.4},t:{kcal:1800,p:110,fib:25},sel:{c:[],p:[],v:[]},pk:1,band:0,sty:["cn"],low:true,ad:{},addr:"",msg:"",nf:{}};
+try{S.lang=localStorage.getItem("mb_l")||S.lang;S.phone=localStorage.getItem("mb_p")||""}catch(e){}
+const T=()=>L[S.lang],esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),nm=i=>S.lang==="zh"?i.zh:i.en,$=id=>document.getElementById(id);
+const lv=i=>i.lvl||1,up=i=>i.up||0,ap=i=>i.ap??({c:10,p:30,v:15}[i.cat]||10),gcd=(a,b)=>b?gcd(b,a%b):a,st=i=>i.stock<=0?"e":(i.stock<=i.cap*.1?"w":""),tier=()=>{const p=S.user?.points||0;return p>=1500?2:p>=500?1:0};
+function calc(){const f=S.f,t=(10*f.wt+6.25*f.ht-5*f.age+(f.sex==="m"?5:-161))*f.act,k=S.goal==="cut"?t-400:S.goal==="bulk"?t+300:t,pk=S.goal==="cut"?2:S.goal==="bulk"?1.8:1.6;S.t={kcal:Math.round(k/10)*10,p:Math.round(f.wt*pk),fib:Math.round(k/1000*14)}}
+const pool=c=>S.sel[c].map(id=>S.ing.find(x=>x.id===id)).filter(i=>i&&i.stock>0&&i.season!==false&&(up(i)||lv(i)<=S.band+1));
+function plan(){const[d,bp]=PACKS[S.pk],M=d*2,R=Math.min(M,REQ[d]),C=pool("c"),P=pool("p"),V=pool("v"),n=C.length*P.length*V.length,combos=[];
+ C.forEach(c=>P.forEach(p=>V.forEach(v=>combos.push([c,p,v]))));let step=1;if(n>1){step=2;while(gcd(step,n)!==1)step++}
+ const meals=[];if(n)for(let k=0;k<M;k++)meals.push({m:combos[(k*step)%n],s:S.sty.length?S.sty[k%S.sty.length]:null});
+ const raw=meals.length?meals.reduce((s,x)=>s+x.m.reduce((a,i)=>a+i.kcal*PORT[i.cat]/100,0),0)/meals.length:0,sc=raw?Math.min(1.8,Math.max(.7,S.t.kcal/2/raw)):1;
+ const av={k:0,p:0,c:0,f:0,fb:0},need={};meals.forEach(x=>x.m.forEach(i=>{const g=PORT[i.cat]*sc;need[i.id]=(need[i.id]||0)+g;av.k+=i.kcal*g/100;av.p+=i.p*g/100;av.c+=i.c*g/100;av.f+=i.f*g/100;av.fb+=i.fib*g/100}));
+ for(const k in av)av[k]/=meals.length||1;let addT=0;
+ Object.entries(S.ad).forEach(([id,q])=>{const i=S.ing.find(z=>z.id===id);if(i&&q>0){need[id]=(need[id]||0)+ADDG[i.cat]*q;addT+=ap(i)*q}});
+ const upT=meals.reduce((s,x)=>s+x.m.reduce((a,i)=>a+up(i),0),0),base=M*(bp+BAND[S.band]);
+ return{d,bp,M,R,n,meals,sc,av,need,addT,upT,base,total:base+upT+addT,ok:n>=R&&n>0}}
+function render(){const t=T();$("sub").textContent=t.tag;document.documentElement.lang=S.lang==="zh"?"zh-Hant":"en";
+ $("hd").innerHTML=`<button onclick="act('lang')">${S.lang==="zh"?"EN":"繁中"}</button>`+(S.user?`<span>${esc(S.user.name)} · <b>${S.user.points||0}</b> ${t.pts} · ${t.tier[tier()]}</span><button onclick="act('out')">${t.out}</button>`:"");
+ let h="";if(!S.ready&&!S.db)h=`<div class="card">${S.nodb==1?t.nodb:t.loading}</div>`;else if(!S.user)h=login();
+ else h=`<div class="tabs">${[["shop",t.shop],["my",t.my],["adm","🔒 "+t.adm]].map(([k,l])=>`<button class="${S.tab===k?"on":""}" onclick="act('tab','${k}')">${l}</button>`).join("")}</div>`+(S.tab==="shop"?shop():S.tab==="my"?mine():admin());
+ const a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;$("app").innerHTML=h;if(id&&$(id)){$(id).focus();try{$(id).setSelectionRange(pos,pos)}catch(e){}}}
+function login(){const t=T();return`<div class="card" style="max-width:420px;margin:30px auto"><h2>${t.login}</h2><label>${t.phone}</label><input id="ph" inputmode="numeric" maxlength="10" value="${esc(S.phone)}" oninput="S.phone=this.value"><label style="margin-top:8px">${t.name}</label><input id="nm" value="${esc(S.nmv||"")}" oninput="S.nmv=this.value"><p class="mu">${esc(S.msg)}</p><button class="p" onclick="act('login')">${t.go}</button></div>`}
+function shop(){const t=T(),p=plan(),ni=(k,l,o)=>`<div><label>${l}</label><input id="${o}${k}" type="number" value="${o==="f"?S.f[k]:S.t[k]}" onchange="act('${o==="f"?"setf":"sett"}','${k}',this.value)"></div>`;
+ const card=i=>{const out=i.stock<=0;return`<div class="ic ${S.sel[i.cat].includes(i.id)?"on":""} ${out?"off":""}" onclick="${out?"":`act('pick','${i.cat}','${i.id}')`}"><b>${esc(nm(i))}</b> ${up(i)?`<span class="bad w">+NT$${up(i)}${t.perm}</span>`:lv(i)>1?`<span class="bad">${t.bands[lv(i)-1]}</span>`:""}${out?` <span class="bad e">${t.sold}</span>`:""}<div class="mu">${i.kcal} kcal · P${i.p} · C${i.c} · F${i.f} · ${t.fibs}${i.fib} <i>/100g</i></div></div>`};
+ const sec=c=>`<h3>${t.cats[c]}</h3><div class="g">${S.ing.filter(i=>i.cat===c&&i.season!==false&&!up(i)&&lv(i)<=S.band+1).map(card).join("")}</div>`;
+ const ups=S.ing.filter(i=>up(i)&&i.season!==false&&CATS.includes(i.cat));
+ const g=c=>Math.round(PORT[c]*p.sc/5)*5,sel=(k,l,x)=>`<button class="${x?"on":""}" onclick="act('${k}')">${l}</button>`;
+ const adds=S.ing.filter(i=>i.season!==false&&CATS.includes(i.cat)).map(i=>`<div class="ic" style="cursor:default"><b>${esc(nm(i))}</b> <span class="mu">${ADDG[i.cat]}g · NT$${ap(i)}</span><div class="st"><button ${S.ad[i.id]?"":"disabled"} onclick="act('ad','${i.id}',-1)">−</button><b>${S.ad[i.id]||0}</b><button ${i.stock<=0?"disabled":""} onclick="act('ad','${i.id}',1)">+</button></div></div>`).join("");
+ const miss=Object.entries(p.need).filter(([id,n])=>{const i=S.ing.find(z=>z.id===id);return i&&n>i.stock}).map(([id])=>esc(nm(S.ing.find(z=>z.id===id))));
+ return`<div class="card"><h2>${t.goal}</h2><div class="row">${["cut","keep","bulk","cust"].map(k=>`<button class="${S.goal===k?"on":""}" onclick="act('goal','${k}')">${t[k]}</button>`).join("")}</div>
+ <div class="g" style="margin-top:10px">${ni("wt",t.wt,"f")}${ni("ht",t.ht,"f")}${ni("age",t.age,"f")}<div><label>${t.sex}</label><select onchange="act('setf','sex',this.value)"><option value="f" ${S.f.sex==="f"?"selected":""}>${t.f}</option><option value="m" ${S.f.sex==="m"?"selected":""}>${t.m}</option></select></div>
+ <div><label>${t.act}</label><select onchange="act('setf','act',this.value)">${[[1.2,t.a1],[1.4,t.a2],[1.65,t.a3]].map(([v,l])=>`<option value="${v}" ${S.f.act==v?"selected":""}>${l}</option>`).join("")}</select></div></div>
+ <h3>${t.perMeal}</h3><div class="g">${ni("kcal",t.kcal,"t")}${ni("p",t.prot,"t")}${ni("fib",t.fib,"t")}</div></div>
+ <div class="card"><h2>${t.pack}</h2><div class="row">${PACKS.map(([d,b],i)=>`<button class="${S.pk===i?"on":""}" onclick="act('pk',${i})">${d} ${t.day} · ${d*2} ${t.meals}</button>`).join("")}</div>
+ <div class="row" style="margin-top:8px">${BAND.map((o,i)=>`<button class="${S.band===i?"on":""}" onclick="act('band',${i})">${t.bands[i]} · NT$${p.bp+o}${t.perm}</button>`).join("")}</div><p class="mu">${t.dist}<b>${p.R}</b></p></div>
+ <div class="card"><h2>${t.style}</h2><span class="chip ${S.low?"on":""}" onclick="act('low')">🧂 ${t.low}</span>${Object.keys(STYZ).map(k=>`<span class="chip ${S.sty.includes(k)?"on":""}" onclick="act('sty','${k}')">${t.sty[k]}</span>`).join("")}</div>
+ <div class="card"><h2>${t.ing}</h2>${CATS.map(sec).join("")}<h3>${t.upg}</h3><div class="g">${ups.map(card).join("")}</div></div>
+ <div class="card"><h2>${t.portion}</h2><div class="big">${t.cats.p} ${g("p")}g + ${t.cats.c} ${g("c")}g + ${t.cats.v} ${g("v")}g</div>
+ ${p.meals.length?`<div class="mu">${t.avg}: ${Math.round(p.av.k)} kcal · P ${p.av.p.toFixed(0)}g · C ${p.av.c.toFixed(0)}g · F ${p.av.f.toFixed(0)}g · ${t.fibs} ${p.av.fb.toFixed(1)}g</div>`:""}
+ <div class="${p.ok?"":"al e"}" style="margin-top:8px">${t.possible}: <b>${p.n}</b> / ${p.R}${p.ok?"":" — "+t.needMore(p.R,p.n)}</div>
+ ${p.meals.length?`<details><summary>${t.menu} (${p.M})</summary>${p.meals.map((x,k)=>`<div class="mu">${k+1}. ${x.m.map(i=>esc(nm(i))).join(" + ")}${x.s?` · ${t.sty[x.s]}`:""}${S.low?" · "+t.low:""}</div>`).join("")}</details>`:""}</div>
+ <div class="card"><h2>${t.addin}</h2><div class="g">${adds}</div></div>
+ <div class="card"><label>${t.addr}</label><input id="ad" value="${esc(S.addr)}" oninput="S.addr=this.value">${miss.length?`<div class="al e" style="margin-top:8px">${t.short}${miss.join(", ")}</div>`:""}
+ <p class="mu">${t.base} NT$${p.base.toLocaleString()} · ${t.upgr} NT$${p.upT} · ${t.adds} NT$${p.addT}</p><p class="mu">${esc(S.msg)}</p><div class="row"><span class="big">${t.total}: NT$${p.total.toLocaleString()}</span><button class="p" ${miss.length||!p.ok?"disabled":""} onclick="act('order')">${t.order}</button></div></div>`}
+function mine(){const t=T(),o=S.orders.filter(x=>x.phone===S.user.id);return`<div class="card"><h2>${t.my}</h2>`+(o.length?o.map(x=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--bd);padding:8px 0"><span>${new Date(x.ts).toLocaleDateString()} · ${x.days} ${t.day}<div class="mu">${esc(x.names)}</div></span><span>NT$${x.total} <span class="bad">${t.st[x.status]}</span></span></div>`).join(""):t.none)+"</div>"}
+const num=(i,f,v,w)=>`<input type="number" style="width:${w||64}px" value="${v??i[f]}" onchange="act('stk','${i.id}',this.value,'${f}')">`;
+function admin(){const t=T();if(!S.admin)return`<div class="card" style="max-width:380px"><h2>${t.pass}</h2><input id="pw" type="password"><p class="mu">${esc(S.msg)}</p><button class="p" onclick="act('pw')">${t.enter}</button></div>`;
+ const al=S.ing.filter(i=>st(i)).sort((a,b)=>a.stock-b.stock).map(i=>`<div class="al ${st(i)}">⚠ ${esc(i.zh)} / ${esc(i.en)} ${st(i)==="e"?t.zero:t.low2} — ${i.stock}g / ${i.cap}g</div>`).join("");
+ const rows=S.ing.map(i=>{const pc=Math.max(0,Math.min(100,i.stock/i.cap*100));return`<tr><td>${esc(i.zh)}<div class="mu">${esc(i.en)} · ${t.cats[i.cat]||i.cat}</div></td><td style="min-width:90px"><div class="bar ${st(i)}"><i style="width:${pc}%"></i></div><span class="mu">${pc.toFixed(0)}%</span></td>
+ <td>${num(i,"stock",null,80)}</td><td>${num(i,"cap",null,80)}</td><td>${["kcal","p","c","f","fib"].map(f=>num(i,f,null,54)).join(" ")}</td><td>${num(i,"lvl",lv(i),44)}</td><td>${num(i,"up",up(i),50)}</td><td>${num(i,"ap",ap(i),50)}</td>
+ <td><button class="${i.season!==false?"on":""}" onclick="act('szn','${i.id}')">${i.season!==false?"✓":"–"}</button></td><td><button onclick="act('del','${i.id}')">✕</button></td></tr>`}).join("");
+ const ords=S.orders.map(x=>`<tr><td>${new Date(x.ts).toLocaleString()}</td><td>${esc(x.name)}<div class="mu">${esc(x.phone)}</div></td><td>${x.days}${t.day} · NT$${x.total}<div class="mu">${esc(x.names)}</div>${x.menu?`<details><summary class="mu">menu</summary><div class="mu">${esc(x.menu)}</div></details>`:""}</td><td class="mu">${esc(x.addr)}</td><td><select onchange="act('ost','${x.id}',this.value)">${t.st.map((s,i)=>`<option value="${i}" ${x.status==i?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("");
+ const g=S.nf,nf=(k,ph,w)=>`<input id="n${k}" type="${k<3||k>12?"text":"number"}" step="any" placeholder="${ph}" value="${esc(g["n"+k]??"")}" oninput="S.nf.n${k}=this.value" ${w?`style="width:${w}"`:""}>`;
+ const needsOld=!S.ing.length||S.ing.some(i=>i.lvl==null);
+ return`${al}<div class="card"><h2>${t.ord} (${S.orders.length})</h2><div class="tw"><table>${ords}</table></div></div>
+ <div class="card"><h2>${t.inv}</h2>${needsOld?`<p><button class="p" onclick="act('seed')">${t.seed}</button></p>`:""}<div class="tw"><table><tr><th></th><th></th><th>${t.stock}</th><th>${t.cap}</th><th>${t.nut}<div class="mu">kcal · P · C · F · ${t.fibs}</div></th><th>${t.band}</th><th>${t.upc}</th><th>${t.apc}</th><th>${t.season}</th><th></th></tr>${rows}</table></div>
+ <h3>${t.add}</h3><div class="g">${nf(1,t.en)}${nf(2,t.zh)}<select onchange="S.nf.n3=this.value">${CATS.map(c=>`<option value="${c}" ${(g.n3||"c")===c?"selected":""}>${t.cats[c]}</option>`).join("")}</select>${nf(9,t.cap)}${nf(10,t.band+" 1-3")}${nf(11,t.upc)}${nf(12,t.apc)}</div>
+ <h3>${t.nut}</h3><div class="g">${nf(4,"kcal")}${nf(5,"P g")}${nf(6,"C g")}${nf(7,"F g")}${nf(8,t.fibs+" g")}</div><p class="mu">${esc(S.msg)}</p>
+ <div class="row"><button ${S.busy?"disabled":""} onclick="act('auto')">${S.busy?t.busy:t.auto}</button><button class="p" ${S.busy?"disabled":""} onclick="act('new')">${t.add}</button></div></div>`}
+const OFFLINE_NUT={
+ "chicken thigh":{kcal:177,p:24,c:0,f:8,fib:0},"雞腿":{kcal:177,p:24,c:0,f:8,fib:0},
+ "duck breast":{kcal:140,p:23,c:0,f:5,fib:0},"鴨胸":{kcal:140,p:23,c:0,f:5,fib:0},
+ "shrimp":{kcal:99,p:21,c:0.2,f:1.1,fib:0},"蝦仁":{kcal:99,p:21,c:0.2,f:1.1,fib:0},
+ "tilapia":{kcal:128,p:26,c:0,f:2.7,fib:0},"鯛魚":{kcal:128,p:26,c:0,f:2.7,fib:0},
+ "edamame":{kcal:121,p:11.9,c:8.9,f:5.2,fib:5.2},"毛豆":{kcal:121,p:11.9,c:8.9,f:5.2,fib:5.2},
+ "pumpkin":{kcal:45,p:1.1,c:11,f:0.1,fib:1.5},"南瓜":{kcal:45,p:1.1,c:11,f:0.1,fib:1.5},
+ "purple rice":{kcal:115,p:2.8,c:24,f:0.8,fib:2.1},"紫米":{kcal:115,p:2.8,c:24,f:0.8,fib:2.1},
+ "oats":{kcal:71,p:2.5,c:12,f:1.5,fib:1.7},"燕麥":{kcal:71,p:2.5,c:12,f:1.5,fib:1.7},
+ "spinach":{kcal:23,p:2.9,c:3.6,f:0.4,fib:2.2},"菠菜":{kcal:23,p:2.9,c:3.6,f:0.4,fib:2.2},
+ "asparagus":{kcal:22,p:2.4,c:4.1,f:0.2,fib:2.0},"蘆筍":{kcal:22,p:2.4,c:4.1,f:0.2,fib:2.0},
+ "mushroom":{kcal:28,p:2.2,c:5.3,f:0.3,fib:2.5},"香菇":{kcal:28,p:2.2,c:5.3,f:0.3,fib:2.5}
+};
+async function auto(){const g=S.nf,name=(g.n1||g.n2||"").trim();if(!name){S.msg=T().autoerr;return false}
+ const R=x=>Math.round((+x||0)*10)/10;
+ try{if(!window.claude||!window.claude.use)throw 0;const sm=await window.claude.use("sample");if(!sm)throw 0;S.busy=1;render();
+  const r=await sm.json(`Estimate nutrition per 100 g of "${g.n1||""} ${g.n2||""}" (category: ${g.n3==="p"?"protein":g.n3==="v"?"vegetable":"carb"}), as cooked/served in a Taiwanese healthy bento. Reply with JSON only: {"kcal":number,"p":number,"c":number,"f":number,"fib":number} (macros in grams).`);
+  g.n4=R(r.kcal);g.n5=R(r.p);g.n6=R(r.c);g.n7=R(r.f);g.n8=R(r.fib);S.msg="";S.busy=0;return true}catch(e){
+  const k1=(g.n1||"").trim().toLowerCase(),k2=(g.n2||"").trim();
+  const hit=OFFLINE_NUT[k1]||OFFLINE_NUT[k2]||Object.entries(OFFLINE_NUT).find(([k])=>(k1&&k1.includes(k))||(k2&&k2.includes(k)))?.[1];
+  S.busy=0;
+  if(hit){g.n4=R(hit.kcal);g.n5=R(hit.p);g.n6=R(hit.c);g.n7=R(hit.f);g.n8=R(hit.fib);S.msg="";return true}
+  S.msg=T().autoerr;return false}}
+async function act(a,x,y,z){const t=T(),I=S.db.collection("ingredients"),V=n=>Number(n)||0;
+ if(a==="lang"){S.lang=S.lang==="zh"?"en":"zh";try{localStorage.setItem("mb_l",S.lang)}catch(e){}}
+ else if(a==="tab"){S.tab=x;S.msg=""}else if(a==="out"){S.user=null;S.admin=false}
+ else if(a==="goal"){S.goal=x;if(x!=="cust")calc()}
+ else if(a==="setf"){S.f[x]=x==="sex"?y:V(y);if(S.goal!=="cust")calc()}
+ else if(a==="sett"){S.t[x]=V(y);S.goal="cust"}
+ else if(a==="pick"){const l=S.sel[x],k=l.indexOf(y);k>=0?l.splice(k,1):l.push(y)}
+ else if(a==="pk")S.pk=x;else if(a==="band")S.band=x;else if(a==="low")S.low=!S.low;
+ else if(a==="sty"){const k=S.sty.indexOf(x);k>=0?S.sty.splice(k,1):S.sty.push(x)}
+ else if(a==="ad")S.ad[x]=Math.max(0,(S.ad[x]||0)+y);
+ else if(a==="pw"){if($("pw").value===ADMIN_CODE){S.admin=true;S.msg=""}else S.msg=t.wrong}
+ else if(a==="login"){if(!/^09\d{8}$/.test(S.phone)){S.msg=t.bad}else{S.msg="";const r=S.db.collection("members").doc(S.phone);let s=await r.get();
+   if(!s.exists){await r.set({name:(S.nmv||"").trim()||S.phone,points:0,spent:0,joined:Date.now()});s=await r.get()}
+   S.user={id:S.phone,...s.data()};try{localStorage.setItem("mb_p",S.phone)}catch(e){}}}
+ else if(a==="order"){const p=plan();S.msg="";
+  if(!p.ok)S.msg=t.needMore(p.R,p.n);else{const ids=Object.keys(p.need),fresh=await Promise.all(ids.map(id=>I.doc(id).get()));
+   if(fresh.some((s,k)=>!s.exists||s.data().stock<p.need[ids[k]]))S.msg=t.short;else{
+    for(let k=0;k<ids.length;k++)await I.doc(ids[k]).update({stock:Math.max(0,Math.round(fresh[k].data().stock-p.need[ids[k]]))});
+    const pts=Math.floor(p.total/10),id="o"+Date.now(),nmz=i=>i.zh,ad=Object.entries(S.ad).filter(([,q])=>q>0).map(([i,q])=>nmz(S.ing.find(z=>z.id===i))+"×"+q);
+    await S.db.collection("orders").doc(id).set({phone:S.user.id,name:S.user.name,days:p.d,total:p.total,addr:S.addr,status:0,ts:Date.now(),goal:S.goal,kcal:S.t.kcal,low:S.low,
+     names:[...new Set(p.meals.flatMap(x=>x.m.map(nmz)))].join(", ")+(ad.length?" | +"+ad.join(", "):""),menu:p.meals.map((x,k)=>`${k+1}. ${x.m.map(nmz).join("+")}${x.s?"["+STYZ[x.s]+"]":""}${S.low?"[少鹽]":""}`).join(" | ")});
+    const m=(await S.db.collection("members").doc(S.user.id).get()).data();
+    await S.db.collection("members").doc(S.user.id).update({points:(m.points||0)+pts,spent:(m.spent||0)+p.total});S.user={...S.user,points:(m.points||0)+pts};
+    S.msg=t.done+pts;S.sel={c:[],p:[],v:[]};S.ad={}}}}
+ else if(a==="stk"){await I.doc(x).update({[z]:Math.max(z==="cap"?1:0,V(y))})}
+ else if(a==="szn"){await I.doc(x).update({season:S.ing.find(q=>q.id===x).season===false})}
+ else if(a==="del"){await I.doc(x).delete()}
+ else if(a==="ost"){await S.db.collection("orders").doc(x).update({status:Number(y)})}
+ else if(a==="seed"){for(const q of SEED)await I.doc(q[0]).set({en:q[1],zh:q[2],cat:q[3],kcal:q[4],p:q[5],c:q[6],f:q[7],fib:q[8],cap:q[9],stock:q[9],season:true,lvl:q[10],up:q[11],ap:q[12]});for(const o of["s1","s2","s3"])await I.doc(o).delete()}
+ else if(a==="auto")await auto();
+ else if(a==="new"){const g=S.nf;if(!g.n1&&!g.n2)return;if(g.n4===undefined||g.n4==="")if(!await auto()){render();return}
+  const cap=V(g.n9)||5000;await I.doc("i"+Date.now()).set({en:g.n1||g.n2,zh:g.n2||g.n1,cat:g.n3||"c",kcal:V(g.n4),p:V(g.n5),c:V(g.n6),f:V(g.n7),fib:V(g.n8),cap,stock:cap,season:true,lvl:Math.min(3,Math.max(1,V(g.n10)||1)),up:V(g.n11),ap:g.n12?V(g.n12):({c:10,p:30,v:15}[g.n3||"c"]+V(g.n11))});S.nf={};S.msg=""}
+ render()}
+function createLocalDB(){
+ const PREFIX="produck_db_",mem={},listeners={};
+ function loadCol(name){
+  if(!mem[name]){
+   try{const raw=localStorage.getItem(PREFIX+name);mem[name]=raw?JSON.parse(raw):{}}catch(e){mem[name]={}}
+  }
+  return mem[name];
+ }
+ function saveCol(name){
+  try{localStorage.setItem(PREFIX+name,JSON.stringify(mem[name]||{}))}catch(e){}
+  notify(name);
+ }
+ function makeSnap(name){
+  const col=loadCol(name);
+  return{docs:Object.entries(col).map(([id,val])=>({id,data:()=>({...val})}))};
+ }
+ function notify(name){
+  const snap=makeSnap(name);
+  (listeners[name]||[]).forEach(fn=>{try{fn(snap)}catch(e){}});
+ }
+ window.addEventListener("storage",e=>{
+  if(e.key&&e.key.startsWith(PREFIX)){
+   const name=e.key.slice(PREFIX.length);
+   try{mem[name]=e.newValue?JSON.parse(e.newValue):{}}catch(err){}
+   notify(name);
+  }
+ });
+ return{
+  collection(name){
+   return{
+    onSnapshot(cb){
+     if(!listeners[name])listeners[name]=[];
+     listeners[name].push(cb);
+     Promise.resolve().then(()=>cb(makeSnap(name)));
+     return()=>{listeners[name]=listeners[name].filter(f=>f!==cb)};
+    },
+    doc(id){
+     return{
+      async get(){const col=loadCol(name);const d=col[id];return{exists:!!d,data:()=>d?{...d}:undefined}},
+      async set(data){const col=loadCol(name);col[id]={...data};saveCol(name)},
+      async update(partial){const col=loadCol(name);if(col[id]){col[id]={...col[id],...partial};saveCol(name)}},
+      async delete(){const col=loadCol(name);delete col[id];saveCol(name)}
+     };
+    }
+   };
+  }
+ };
+}
+calc();render();
+(async()=>{
+ const c=createLocalDB();
+ S.db=c;
+ const ingCol=c.collection("ingredients");
+ const existing=await Promise.all(SEED.map(q=>ingCol.doc(q[0]).get()));
+ let hasAny=false;
+ try{const raw=localStorage.getItem("produck_db_ingredients");hasAny=!!(raw&&Object.keys(JSON.parse(raw)).length)}catch(e){}
+ if(!hasAny&&existing.every(s=>!s.exists)){
+  for(const q of SEED)await ingCol.doc(q[0]).set({en:q[1],zh:q[2],cat:q[3],kcal:q[4],p:q[5],c:q[6],f:q[7],fib:q[8],cap:q[9],stock:q[9],season:true,lvl:q[10],up:q[11],ap:q[12]});
+ }
+ ingCol.onSnapshot(s=>{S.ing=s.docs.map(d=>({id:d.id,...d.data()}));S.ready=true;render()});
+ c.collection("orders").onSnapshot(s=>{S.orders=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.ts-a.ts);render()});
+ S.ready=true;render();
+})();
+</script>
+</body>
+</html>
